@@ -46,6 +46,7 @@ public class DummyClientPlayNetworkHandler extends ClientPlayNetworkHandler {
                 BlockTags.INFINIBURN_OVERWORLD,
                 DimensionTypes.OVERWORLD_ID,
                 0.0f,
+                Optional.of(384),
                 new DimensionType.MonsterSettings(
                         false,
                         true,
@@ -96,14 +97,13 @@ public class DummyClientPlayNetworkHandler extends ClientPlayNetworkHandler {
                 new ClientConnectionState(
                         MinecraftClient.getInstance().getGameProfile(),
                         MinecraftClient.getInstance().getTelemetryManager().createWorldSession(true, Duration.ZERO, null),
-                        cursedRegistryManager.toImmutable(),
+                        cursedRegistryManager,
                         FeatureSet.empty(),
                         "",
                         new ServerInfo("", "", ServerInfo.ServerType.OTHER),
                         null,
                         Map.of(),
                         new ChatHud.ChatState(List.of(), List.of(), List.of()),
-                        false,
                         Map.of(),
                         net.minecraft.server.ServerLinks.EMPTY
                 )

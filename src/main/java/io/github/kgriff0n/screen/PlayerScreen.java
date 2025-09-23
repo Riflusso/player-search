@@ -11,7 +11,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EditBoxWidget;
 import net.minecraft.client.util.SkinTextures;
-import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
@@ -48,7 +47,7 @@ public class PlayerScreen extends Screen {
     @Override
     protected void init() {
         this.previousText = "";
-        this.editBox = this.addDrawableChild(new EditBoxWidget(this.textRenderer, this.width / 84, this.height / 84, 300, 20, Text.translatable("gui.player_search.search_hint"), Text.literal("")));
+        this.editBox = this.addDrawableChild(EditBoxWidget.builder().placeholder(Text.translatable("gui.player_search.search_hint")).x(this.width / 84).y(this.height / 100).build(this.textRenderer, 300, 20, Text.empty()));
         this.addDrawableChild(ButtonWidget.builder(Text.translatable("gui.player_search.button"), button -> {
             String text = this.editBox.getText();
             if (text == this.previousText) return;
@@ -75,7 +74,7 @@ public class PlayerScreen extends Screen {
                     loadSKin(this.playerName);
                 }
             }
-        }).dimensions(330, this.height / 84, textRenderer.getWidth("Search") + 10, 20).build());
+        }).dimensions(330, this.height / 100, textRenderer.getWidth("Search") + 10, 20).build());
         if (this.firstLoad && this.profile != null) {
             this.playerUuid = this.profile.getId();
             this.playerName = this.profile.getName();
@@ -92,7 +91,7 @@ public class PlayerScreen extends Screen {
         SkullBlockEntity.fetchProfileByName(playerName).thenAcceptAsync(profile ->
             profile.ifPresent(
                     gameProfile -> mc.getSkinProvider().fetchSkinTextures(gameProfile).thenAcceptAsync(
-                            textures -> skinTextures = textures
+                            textures -> skinTextures = textures.orElseThrow()
                     )
             )
         );
@@ -106,27 +105,26 @@ public class PlayerScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
         int playerX = this.width / 12;
         int playerY = this.height / 2;
         int playerSize = this.height / 5;
         context.fill(playerX - this.width / 14, playerY - playerSize*2, playerX + this.width / 14, playerY + 10, 0x80000000);
         this.dummyClientPlayerEntity = new DummyClientPlayerEntity(null, UUID.fromString("fffffff0-ffff-fff0-ffff-fff0ffffffff"), this.skinTextures);
-        GuiEntityRenderer.drawEntity(context.getMatrices(), playerX, playerY, playerSize, 0, playerX - mouseX, playerY - playerSize*1.8 - mouseY, this.dummyClientPlayerEntity);
+        GuiEntityRenderer.drawEntity(context, playerX - this.width / 14, playerY - playerSize*4, playerX + this.width / 14, playerY + 10, playerSize, mouseX, mouseY - 35, this.dummyClientPlayerEntity);
 
         int scaleFactor = this.width / 200;
         float reverseScaleFactor = (float) (1.0 / scaleFactor);
 
-        context.getMatrices().scale(scaleFactor, scaleFactor, 1);
+        context.getMatrices().scale(scaleFactor, scaleFactor);
         context.drawText(this.textRenderer, Text.literal(this.playerName), (2*playerX + 20) / scaleFactor, (this.height / 10) / scaleFactor, 0xFFFFFFFF, true);
-        context.getMatrices().scale(reverseScaleFactor, reverseScaleFactor , 1);
+        context.getMatrices().scale(reverseScaleFactor, reverseScaleFactor);
         if (this.playerUuid != null) {
-            context.drawText(this.textRenderer, Text.literal(this.playerUuid.toString()), 2*playerX + 20, (this.height / 10) + 50, 0xFFFFFF, true);
+            context.drawText(this.textRenderer, Text.literal(this.playerUuid.toString()), 2*playerX + 20, (this.height / 10) + 50, 0xFFFFFFFF, true);
         }
 
         if (this.nameHistory != null && this.nameHistory.size() != 0) {
-            context.drawText(this.textRenderer, Text.translatable("gui.player_search.name_history").formatted(Formatting.UNDERLINE), this.width * 2 / 3, (this.height / 10) + 20, 0xFFFFFF, true);
+            context.drawText(this.textRenderer, Text.translatable("gui.player_search.name_history").formatted(Formatting.UNDERLINE), this.width * 2 / 3, (this.height / 10) + 20, 0xFFFFFFFF, true);
             this.drawNameHistory(context, this.nameHistory, this.width * 2 / 3, this.height / 10 + 40);
         }
     }
@@ -153,7 +151,7 @@ public class PlayerScreen extends Screen {
                 date = date.toString().replace("-", "/") + "   -   ";
             }
 
-            context.drawText(this.textRenderer, Text.literal(date + username), x, y+4, 0xFFFFFF, false);
+            context.drawText(this.textRenderer, Text.literal(date + username), x, y+4, 0xFFFFFFFF, false);
             number += 1;
             y += 15;
         }

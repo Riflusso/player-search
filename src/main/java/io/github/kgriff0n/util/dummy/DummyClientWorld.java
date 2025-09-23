@@ -7,6 +7,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.DimensionTypes;
@@ -28,14 +29,14 @@ public class DummyClientWorld extends ClientWorld {
                 DummyClientPlayNetworkHandler.getInstance(),
                 new Properties(Difficulty.EASY, false, true),
                 RegistryKey.of(RegistryKeys.WORLD, PlayerSearch.id("dummy")),
-                DummyClientPlayNetworkHandler.CURSED_DIMENSION_TYPE_REGISTRY.entryOf(
+                DummyClientPlayNetworkHandler.CURSED_DIMENSION_TYPE_REGISTRY.getOrThrow(
                         RegistryKey.of(RegistryKeys.DIMENSION_TYPE, PlayerSearch.id("dummy"))),
                 0,
                 0,
-                () -> MinecraftClient.getInstance().getProfiler(),
                 MinecraftClient.getInstance().worldRenderer,
                 false,
-                0L
+                0L,
+                60
         );
     }
 }

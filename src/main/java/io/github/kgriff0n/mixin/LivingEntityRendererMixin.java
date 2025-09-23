@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //Credits: https://github.com/enjarai/show-me-your-skin
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRendererMixin {
-    @Inject(method = "hasLabel(Lnet/minecraft/entity/LivingEntity;)Z", cancellable = true, at = @At("HEAD"))
-    private <T extends LivingEntity> void fakeHasLabel(T livingEntity, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hasLabel(Lnet/minecraft/entity/LivingEntity;D)Z", cancellable = true, at = @At("HEAD"))
+    private <T extends LivingEntity> void fakeHasLabel(T livingEntity, double d, CallbackInfoReturnable<Boolean> cir) {
         if(livingEntity instanceof DummyClientPlayerEntity) {
             cir.setReturnValue(false);
         }

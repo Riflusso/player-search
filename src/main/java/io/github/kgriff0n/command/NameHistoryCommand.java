@@ -33,7 +33,7 @@ public class NameHistoryCommand {
         CompletableFuture.runAsync(() -> {
         MinecraftClient client = source.getClient();
         if (profiles.size() > 1) {
-            client.player.sendMessage(Text.translatable("argument.player.toomany").formatted(Formatting.RED));
+            client.player.sendMessage(Text.translatable("argument.player.toomany").formatted(Formatting.RED), false);
             return;
         }
 
@@ -41,7 +41,7 @@ public class NameHistoryCommand {
         UUID uuid = profile.getId();
         JSONArray nameHistory = PlayerApi.getNameHistory(uuid.toString());
         if (nameHistory.size() == 0) {
-            client.player.sendMessage(Text.translatable("argument.player.unknown").formatted(Formatting.RED));
+            client.player.sendMessage(Text.translatable("argument.player.unknown").formatted(Formatting.RED), false);
             return;
         }
         for (Object object : nameHistory) {
@@ -53,7 +53,7 @@ public class NameHistoryCommand {
             } else {
                 date = "                      ";
             }
-            client.player.sendMessage(Text.literal((String) date).formatted(Formatting.GRAY).append(Text.literal(username).formatted(Formatting.AQUA)));
+            client.player.sendMessage(Text.literal((String) date).formatted(Formatting.GRAY).append(Text.literal(username).formatted(Formatting.AQUA)), false);
         }});
         return Command.SINGLE_SUCCESS;
     }

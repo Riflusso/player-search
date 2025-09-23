@@ -20,75 +20,43 @@
 
 package io.github.kgriff0n.util;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.render.DiffuseLighting;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.MathHelper;
-import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 //Credits: https://github.com/enjarai/show-me-your-skin
 public class GuiEntityRenderer {
     /**
      * Render a player in the GUI.
      */
-    public static void drawEntity(MatrixStack matrices, int x, int y, int size, float rotation, double mouseX, double mouseY, LivingEntity entity) {
-        float f = (float) Math.atan(mouseX / 40.0F);
-        float g = (float) Math.atan(mouseY / 40.0F);
-        Quaternionf quaternionf = (new Quaternionf()).rotateZ(3.1415927F);
-        Quaternionf quaternionf2 = (new Quaternionf()).rotateX(g * 20.0F * 0.017453292F);
-        quaternionf.mul(quaternionf2);
-        float h = entity.bodyYaw;
-        float i = entity.getYaw();
-        float j = entity.getPitch();
-        float k = entity.prevHeadYaw;
-        float l = entity.headYaw;
-        entity.bodyYaw = 180.0F + f * 20.0F + rotation;
-        entity.setYaw(180.0F + f * 40.0F + rotation);
-        entity.setPitch(-g * 20.0F);
+    public static void drawEntity(DrawContext context, int x1, int y1, int x2, int y2, int size, double mouseX, double mouseY, LivingEntity entity) {
+        float x = (x1 + x2) / 2.0F;
+        float y = (y1 + y2) / 2.0F;
+        float yaw = (float)Math.atan((x - mouseX) / 40.0F);
+        float pitch = (float)Math.atan((y - mouseY) / 40.0F);
+        Quaternionf entityRotation = new Quaternionf().rotateZ((float) Math.PI);
+        Quaternionf pitchRotation = new Quaternionf().rotateX(pitch * 20.0F * 0.017453292F);
+        entityRotation.mul(pitchRotation);
+        float oldBodyYaw = entity.bodyYaw;
+        float oldYaw = entity.getYaw();
+        float oldPitch = entity.getPitch();
+        float oldPrevHeadYaw = entity.lastHeadYaw;
+        float oldHeadYaw = entity.headYaw;
+        entity.bodyYaw = 180.0F + yaw * 20.0F;
+        entity.setYaw(180.0F + yaw * 40.0F);
+        entity.setPitch(-pitch * 20.0F);
         entity.headYaw = entity.getYaw();
-        entity.prevHeadYaw = entity.getYaw();
-        drawEntity(matrices, x, y, size, quaternionf, quaternionf2, entity);
-        entity.bodyYaw = h;
-        entity.setYaw(i);
-        entity.setPitch(j);
-        entity.prevHeadYaw = k;
-        entity.headYaw = l;
-    }
-
-    @SuppressWarnings("deprecation")
-    private static void drawEntity(MatrixStack matrices, int x, int y, int size, Quaternionf quaternionf, @Nullable Quaternionf quaternionf2, LivingEntity entity) {
-        Matrix4fStack matrixStack = RenderSystem.getModelViewStack();
-        matrixStack.pushMatrix();
-        matrixStack.translate(0.0F, 0.0F, 1000.0F);
-        RenderSystem.applyModelViewMatrix();
-        matrices.push();
-        matrices.translate(x, y, -950.0);
-        matrices.multiplyPositionMatrix(new Matrix4f().scaling(size, size, -size));
-        matrices.translate(0, -1, 0);
-        matrices.multiply(quaternionf);
-        matrices.translate(0, -1, 0);
-        DiffuseLighting.method_34742();
-        EntityRenderDispatcher entityRenderDispatcher = MinecraftClient.getInstance().getEntityRenderDispatcher();
-        if (quaternionf2 != null) {
-            quaternionf2.conjugate();
-            entityRenderDispatcher.setRotation(quaternionf2);
-        }
-        VertexConsumerProvider.Immediate immediate = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
-        entityRenderDispatcher.setRenderShadows(false);
-        entityRenderDispatcher.render(entity, 0.0, 0.0, 0.0, 0.0f, 1.0f, matrices, immediate, 0xF000F0);
-        entityRenderDispatcher.setRenderShadows(true);
-        immediate.draw();
-        matrices.pop();
-        DiffuseLighting.enableGuiDepthLighting();
-        matrixStack.popMatrix();
-        RenderSystem.applyModelViewMatrix();
+        entity.lastHeadYaw = entity.getYaw();
+        float o = entity.getScale();
+        Vector3f vector3f = new Vector3f(0.0F, entity.getHeight() / 2.0F + o, 0.0F);
+        float p = (float) size / o;
+        InventoryScreen.drawEntity(context, x1, y1, x2, y2, p, vector3f, entityRotation, pitchRotation, entity);
+        entity.bodyYaw = oldBodyYaw;
+        entity.setYaw(oldYaw);
+        entity.setPitch(oldPitch);
+        entity.lastHeadYaw = oldPrevHeadYaw;
+        entity.headYaw = oldHeadYaw;
     }
 }
