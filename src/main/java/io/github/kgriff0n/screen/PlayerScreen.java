@@ -35,6 +35,7 @@ public class PlayerScreen extends Screen {
     private String playerName = Text.translatable("gui.player_search.unknown").getString();
     private UUID playerUuid;
     private JSONArray nameHistory;
+    private JSONArray craftyHistory;
     private DummyClientPlayerEntity dummyClientPlayerEntity;
     private SkinTextures skinTextures;
 
@@ -68,7 +69,8 @@ public class PlayerScreen extends Screen {
                     this.playerUuid = UUID.fromString(parseUuid(request.get("id").toString()));
                     this.playerName = request.get("name").toString();
                     CompletableFuture.runAsync(() -> {
-                        this.nameHistory = PlayerApi.getNameHistory(this.playerUuid.toString());
+                        this.nameHistory = PlayerApi.getNameHistoryLaby(this.playerUuid.toString());
+                        this.craftyHistory = PlayerApi.getNameHistoryCrafty(this.playerUuid.toString());
                     });
                     this.profile = new GameProfile(this.playerUuid, this.playerName);
                     loadSKin(this.playerName);
@@ -80,7 +82,10 @@ public class PlayerScreen extends Screen {
             this.playerName = this.profile.getName();
             this.editBox.setText(this.playerName);
             this.previousText = this.playerName;
-            CompletableFuture.runAsync(() -> this.nameHistory = PlayerApi.getNameHistory(this.playerUuid.toString()));
+            CompletableFuture.runAsync(() -> {
+                this.nameHistory = PlayerApi.getNameHistoryLaby(this.playerUuid.toString());
+                this.craftyHistory = PlayerApi.getNameHistoryCrafty(this.playerUuid.toString());
+            });
             loadSKin(this.playerName);
             this.firstLoad = false;
         }
@@ -124,8 +129,13 @@ public class PlayerScreen extends Screen {
         }
 
         if (this.nameHistory != null && this.nameHistory.size() != 0) {
-            context.drawText(this.textRenderer, Text.translatable("gui.player_search.name_history").formatted(Formatting.UNDERLINE), this.width * 2 / 3, (this.height / 10) + 20, 0xFFFFFFFF, true);
-            this.drawNameHistory(context, this.nameHistory, this.width * 2 / 3, this.height / 10 + 40);
+            context.drawText(this.textRenderer, Text.translatable("gui.player_search.laby_name_history").formatted(Formatting.UNDERLINE), this.width * 2 / 3, (this.height / 10) + 40, 0xFFFFFFFF, true);
+            this.drawNameHistory(context, this.nameHistory, this.width * 2 / 3, this.height / 10 + 60);
+        }
+
+        if (this.craftyHistory != null && this.craftyHistory.size() != 0) {
+            context.drawText(this.textRenderer, Text.translatable("gui.player_search.crafty_name_history").formatted(Formatting.UNDERLINE), this.width * 3 / 7, (this.height / 10) + 40, 0xFFFFFFFF, true);
+            this.drawNameHistory(context, this.craftyHistory, this.width * 3 / 7, this.height / 10 + 60);
         }
     }
 
