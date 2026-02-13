@@ -102,7 +102,7 @@ public class PlayerScreen extends Screen {
                     );
                 },
                 () -> {
-                    System.out.println("Profile not found: " + playerName);
+                    PlayerSearch.LOGGER.error("Profile not found: {}", playerName);
                 }
         );
     }
