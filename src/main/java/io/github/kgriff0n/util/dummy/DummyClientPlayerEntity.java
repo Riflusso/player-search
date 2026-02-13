@@ -4,12 +4,12 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.PlayerInput;
@@ -56,12 +56,12 @@ public class DummyClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public boolean isPartVisible(PlayerModelPart modelPart) {
+    public boolean isModelPartVisible(PlayerModelPart modelPart) {
         return true;
     }
 
     @Override
-    public SkinTextures getSkinTextures() {
+    public SkinTextures getSkin() {
         return skinTextures == null ? DefaultSkinHelper.getSkinTextures(this.getUuid()) : skinTextures;
     }
 

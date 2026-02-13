@@ -3,16 +3,10 @@ package io.github.kgriff0n.util.dummy;
 import io.github.kgriff0n.PlayerSearch;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.util.math.intprovider.UniformIntProvider;
-import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.dimension.DimensionTypes;
-
-import java.util.OptionalLong;
 
 //Credits: https://github.com/enjarai/cicada-lib
 public class DummyClientWorld extends ClientWorld {
@@ -38,5 +32,10 @@ public class DummyClientWorld extends ClientWorld {
                 0L,
                 60
         );
+    }
+
+    @Override
+    public DynamicRegistryManager getRegistryManager() {
+        return super.getRegistryManager();
     }
 }

@@ -2,15 +2,19 @@ package io.github.kgriff0n.screen;
 
 import com.mojang.authlib.GameProfile;
 import io.github.kgriff0n.PlayerSearch;
+import io.github.kgriff0n.mixin.MinecraftClientAccessor;
 import io.github.kgriff0n.util.GuiEntityRenderer;
 import io.github.kgriff0n.util.PlayerApi;
 import io.github.kgriff0n.util.dummy.DummyClientPlayerEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EditBoxWidget;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.client.network.ClientPlayerProfileResolver;
+import net.minecraft.entity.player.SkinTextures;
+import net.minecraft.server.GameProfileResolver;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
@@ -37,11 +41,14 @@ public class PlayerScreen extends Screen {
     private JSONArray nameHistory;
     private DummyClientPlayerEntity dummyClientPlayerEntity;
     private SkinTextures skinTextures;
+    private GameProfileResolver gameProfileResolver;
 
     public PlayerScreen(Screen parent, @Nullable GameProfile profile) {
         super(Text.translatable("playerSearch.title"));
         this.parent = parent;
         this.profile = profile;
+        MinecraftClient client = MinecraftClient.getInstance();
+        this.gameProfileResolver = new ClientPlayerProfileResolver(client, ((MinecraftClientAccessor) client).getApiServices().profileResolver());
     }
 
     @Override
@@ -76,8 +83,8 @@ public class PlayerScreen extends Screen {
             }
         }).dimensions(330, this.height / 100, textRenderer.getWidth("Search") + 10, 20).build());
         if (this.firstLoad && this.profile != null) {
-            this.playerUuid = this.profile.getId();
-            this.playerName = this.profile.getName();
+            this.playerUuid = this.profile.id();
+            this.playerName = this.profile.name();
             this.editBox.setText(this.playerName);
             this.previousText = this.playerName;
             CompletableFuture.runAsync(() -> this.nameHistory = PlayerApi.getNameHistory(this.playerUuid.toString()));
@@ -88,14 +95,16 @@ public class PlayerScreen extends Screen {
 
     private void loadSKin(String playerName) {
         PlayerSearch.LOGGER.info("Request sent to Mojang API...");
-        SkullBlockEntity.fetchProfileByName(playerName).thenAcceptAsync(profile ->
-            profile.ifPresent(
-                    gameProfile -> mc.getSkinProvider().fetchSkinTextures(gameProfile).thenAcceptAsync(
+        gameProfileResolver.getProfileByName(playerName).ifPresentOrElse(
+                gameProfile -> {
+                    mc.getSkinProvider().fetchSkinTextures(gameProfile).thenAcceptAsync(
                             textures -> skinTextures = textures.orElseThrow()
-                    )
-            )
+                    );
+                },
+                () -> {
+                    System.out.println("Profile not found: " + playerName);
+                }
         );
-
     }
 
     @Override

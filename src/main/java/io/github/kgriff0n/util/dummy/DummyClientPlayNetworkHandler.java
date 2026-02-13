@@ -7,15 +7,21 @@ import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.network.ClientConnectionState;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ServerInfo;
+import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.entity.damage.DamageScaling;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.registry.*;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.TimelineTags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.attribute.*;
+import net.minecraft.world.attribute.timeline.Timeline;
+import net.minecraft.world.biome.*;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.DimensionTypes;
 
@@ -29,30 +35,47 @@ import java.util.stream.Stream;
 //Credits: https://github.com/enjarai/cicada-lib
 public class DummyClientPlayNetworkHandler extends ClientPlayNetworkHandler {
     public static final Registry<DimensionType> CURSED_DIMENSION_TYPE_REGISTRY = new SimpleRegistry<>(RegistryKeys.DIMENSION_TYPE, Lifecycle.stable());
+    public static final Registry<Biome> CURSED_BIOME_REGISTRY = new SimpleRegistry<>(RegistryKeys.BIOME, Lifecycle.stable());
 
     static {
+        Biome dummyPlains = new Biome.Builder()
+                .precipitation(true)
+                .temperature(0.8F)
+                .downfall(0.4F)
+                .effects(new BiomeEffects.Builder()
+                        .waterColor(4159204)
+                        .build())
+                .spawnSettings(new SpawnSettings.Builder().build())
+                .generationSettings(new GenerationSettings.Builder().build())
+                .build();
+
+        Registry.register(CURSED_BIOME_REGISTRY, BiomeKeys.PLAINS, dummyPlains);
+        EnvironmentAttributeMap environmentAttributeMap = EnvironmentAttributeMap.builder()
+                .with(EnvironmentAttributes.FOG_COLOR_VISUAL, -4138753)
+                .with(EnvironmentAttributes.SKY_COLOR_VISUAL, OverworldBiomeCreator.getSkyColor(0.8F))
+                .with(EnvironmentAttributes.CLOUD_COLOR_VISUAL, ColorHelper.getWhite(0.8F))
+                .with(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, 192.33F)
+                .with(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, BackgroundMusic.DEFAULT)
+                .with(EnvironmentAttributes.BED_RULE_GAMEPLAY, BedRule.OVERWORLD)
+                .with(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, false)
+                .with(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLIN_GAMEPLAY, true)
+                .with(EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO, AmbientSounds.CAVE)
+                .build();
         Registry.register(CURSED_DIMENSION_TYPE_REGISTRY, PlayerSearch.id("dummy"), new DimensionType(
-                OptionalLong.of(6000L),
-                true,
-                false,
                 false,
                 true,
+                false,
                 1.0,
-                true,
-                false,
                 -64,
                 384,
                 384,
                 BlockTags.INFINIBURN_OVERWORLD,
-                DimensionTypes.OVERWORLD_ID,
-                0.0f,
-                Optional.of(384),
-                new DimensionType.MonsterSettings(
-                        false,
-                        true,
-                        UniformIntProvider.create(0, 7),
-                        0
-                )
+                0.0F,
+                new DimensionType.MonsterSettings(UniformIntProvider.create(0, 7), 0),
+                DimensionType.Skybox.OVERWORLD,
+                DimensionType.CardinalLightType.DEFAULT,
+                environmentAttributeMap,
+                RegistryEntryList.empty()
         ));
     }
 
@@ -62,8 +85,6 @@ public class DummyClientPlayNetworkHandler extends ClientPlayNetworkHandler {
         if (instance == null) instance = new DummyClientPlayNetworkHandler();
         return instance;
     }
-
-    private static final Registry<Biome> cursedBiomeRegistry = new CursedRegistry<>(RegistryKeys.BIOME, PlayerSearch.id("fake_biomes"), null);
 
     private static final DynamicRegistryManager.Immutable cursedRegistryManager = new DynamicRegistryManager.Immutable() {
         private final CursedRegistry<DamageType> damageTypes = new CursedRegistry<>(RegistryKeys.DAMAGE_TYPE, PlayerSearch.id("fake_damage"),
@@ -78,7 +99,7 @@ public class DummyClientPlayNetworkHandler extends ClientPlayNetworkHandler {
             } else if (RegistryKeys.DAMAGE_TYPE.equals(key)) {
                 return Optional.of(damageTypes);
             } else if (RegistryKeys.BIOME.equals(key)) {
-                return Optional.of(cursedBiomeRegistry);
+                return Optional.of(CURSED_BIOME_REGISTRY);
             }
 
             return Optional.empty();
@@ -95,6 +116,7 @@ public class DummyClientPlayNetworkHandler extends ClientPlayNetworkHandler {
                 MinecraftClient.getInstance(),
                 new ClientConnection(NetworkSide.CLIENTBOUND),
                 new ClientConnectionState(
+                        new ClientChunkLoadProgress(),
                         MinecraftClient.getInstance().getGameProfile(),
                         MinecraftClient.getInstance().getTelemetryManager().createWorldSession(true, Duration.ZERO, null),
                         cursedRegistryManager,
@@ -105,7 +127,9 @@ public class DummyClientPlayNetworkHandler extends ClientPlayNetworkHandler {
                         Map.of(),
                         new ChatHud.ChatState(List.of(), List.of(), List.of()),
                         Map.of(),
-                        net.minecraft.server.ServerLinks.EMPTY
+                        net.minecraft.server.ServerLinks.EMPTY,
+                        Map.of(),
+                        false
                 )
         );
     }

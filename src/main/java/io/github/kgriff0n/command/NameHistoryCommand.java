@@ -38,7 +38,7 @@ public class NameHistoryCommand {
         }
 
         GameProfile profile = profiles.iterator().next();
-        UUID uuid = profile.getId();
+        UUID uuid = profile.id();
         JSONArray nameHistory = PlayerApi.getNameHistory(uuid.toString());
         if (nameHistory.size() == 0) {
             client.player.sendMessage(Text.translatable("argument.player.unknown").formatted(Formatting.RED), false);
